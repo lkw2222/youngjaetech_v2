@@ -50,7 +50,10 @@ for (const p of products) pages['products/' + p.slug] = product(p);
 for (const [route, html] of Object.entries(pages)) {
   const path = 'dist/' + route;
   await mkdir(path, { recursive: true });
-  await writeFile(path + '/index.html', html);
+  // Keep internal links portable between a domain root and a Pages project subdirectory.
+  const root = route ? '../'.repeat(route.split('/').length) : './';
+  const output = html.replace(/\b(href|src|srcset|data-full)="\/(?!\/)/g, `$1="${root}`);
+  await writeFile(path + '/index.html', output);
 }
 // Only remove obsolete generated pages and images. Never touch source images or other files.
 const current = new Set(products.map((p) => p.slug));

@@ -1,6 +1,6 @@
 @font-face {
   font-family: Pretendard;
-  src: url('/pretendard.woff2') format('woff2');
+  src: url('./pretendard.woff2') format('woff2');
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
@@ -599,11 +599,11 @@ h3 {
   background-position: center 37%;
 }
 .company-banner {
-  background-image: linear-gradient(90deg, #060709b8, transparent), url('/company.webp');
+  background-image: linear-gradient(90deg, #060709b8, transparent), url('./company.webp');
   background-position: center 16%;
 }
 .service-banner {
-  background-image: linear-gradient(90deg, #060709b8, transparent), url('/service.webp');
+  background-image: linear-gradient(90deg, #060709b8, transparent), url('./service.webp');
 }
 .story {
   align-items: start;
@@ -641,7 +641,7 @@ h3 {
 .cta {
   background:
     linear-gradient(90deg, #090a0cf7 10%, #08090bc2),
-    url('/service.webp') center 52% / cover;
+    url('./service.webp') center 52% / cover;
   padding: clamp(58px, 6.5vw, 122px) 0;
 }
 .cta .actions {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
+import express from 'express';
 import { createApp } from '../server.mjs';
 import { products, site, validateCatalog } from '../src/products.mjs';
 
@@ -29,10 +30,12 @@ test('제품 JSON 추가·숨김 및 잘못된 입력', async () => {
   assert.throws(() => validateCatalog(source), /중복/);
 });
 test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
-  const server = createApp().listen(0, '127.0.0.1');
+  const prefix = '/youngjaetech_v2';
+  const server = express().use(prefix, createApp()).listen(0, '127.0.0.1');
   t.after(() => server.close());
   await once(server, 'listening');
   const origin = 'http://127.0.0.1:' + server.address().port;
+  const base = origin + prefix;
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' });
   t.after(() => browser.close());
   const page = await browser.newPage({
@@ -53,13 +56,13 @@ test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
   const click = (sel) => el(sel).click();
 
   await t.test('모바일 슬라이드, 내비게이션과 필터', async () => {
-    await page.goto(origin);
+    await page.goto(base + '/');
     assert.equal(await el('.active h1 strong').innerText(), site.home.slides[0].accent);
     await click('.next');
     assert.equal(await el('.active h2 strong').innerText(), site.home.slides[1].accent);
     await click('.prev');
     await click('.menu');
-    await click('nav a[href="/products/"]');
+    await click('nav a[href$="/products/"]');
     assert.equal(await el('.card:visible').count(), products.length);
     const first = products[0];
     await click('[data-filter="' + first.category + '"]');
@@ -77,7 +80,7 @@ test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
   await t.test('카탈로그 선택 방지와 클릭 확대·드래그·축소', async (t) => {
     const book = products.find((p) => p.catalogTitle && p.details.length);
     if (!book) return t.skip('등록된 카탈로그가 없습니다.');
-    await page.goto(origin + '/products/' + book.slug + '/');
+    await page.goto(base + '/products/' + book.slug + '/');
     const selection = (selector) => el(selector).first().evaluate((node) => getComputedStyle(node).userSelect);
     assert.notEqual(await selection('.detail h1'), 'none');
     assert.equal(await selection('.sheet-list'), 'none');
@@ -124,13 +127,13 @@ test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
 
   await t.test('자료 확대 및 제품별 Formspree 전송과 오류 복구', async () => {
     const item = products.find((p) => p.details.length);
-    await page.goto(origin + '/products/' + item.slug + '/');
+    await page.goto(base + '/products/' + item.slug + '/');
     assert.equal(await el('.sheet').count(), item.details.length);
     await click('.sheet:first-child');
     if (item.details.length > 1) await click('dialog .prev');
     assert.equal(
-      await el('.viewer img').getAttribute('src'),
-      '/img/' + encodeURIComponent(item.details.at(-1)),
+      await el('.viewer img').evaluate((img) => img.src),
+      base + '/img/' + encodeURIComponent(item.details.at(-1)),
     );
     await click('.zoom');
     assert.equal(await el('.viewer.zoomed').count(), 1);
@@ -193,7 +196,7 @@ test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
     ];
     for (const route of routes) {
       await page.setViewportSize({ width: 320, height: 700 });
-      await page.goto(origin + route);
+      await page.goto(base + route);
       await page.evaluate(() => document.fonts.ready);
       for (const width of [320, 768, 1440]) {
         await page.setViewportSize({ width, height: 800 });
@@ -202,7 +205,7 @@ test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
       }
       const links = await el('a').evaluateAll((links) => links.map((a) => a.href));
       for (const link of links)
-        if (link.startsWith(origin)) assert.ok(routes.includes(new URL(link).pathname), link);
+        if (link.startsWith(origin)) assert.ok(routes.some((path) => base + path === link.split(/[?#]/)[0]), link);
     }
     assert.deepEqual(errors, []);
   });
