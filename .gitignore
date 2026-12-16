@@ -1,0 +1,9 @@
+node_modules/
+dist/
+tmp/
+inquiries/
+.env
+*.log
+youngjaetech.zip
+preview/
+레거시_홈페이지_캡쳐/

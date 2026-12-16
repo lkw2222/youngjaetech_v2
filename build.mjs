@@ -1,0 +1,77 @@
+import { mkdir, writeFile, copyFile, readdir, unlink, rmdir } from 'node:fs/promises';
+import sharp from 'sharp';
+import home from './src/home.mjs';
+import { company, service, contact, location } from './src/pages.mjs';
+import { catalog, product } from './src/catalog.mjs';
+import { products } from './src/products.mjs';
+
+await mkdir('dist/img', { recursive: true });
+await mkdir('dist/thumb', { recursive: true });
+for (const file of ['style.css', 'app.js']) await copyFile('src/' + file, 'dist/' + file);
+for (const file of ['mark.svg', 'map.svg']) await copyFile('assets/' + file, 'dist/' + file);
+await copyFile(
+  'node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2',
+  'dist/pretendard.woff2',
+);
+await copyFile('node_modules/pretendard/dist/LICENSE.txt', 'dist/pretendard-license.txt');
+
+async function optimize(src, dest, options = {}) {
+  const img = sharp(src);
+  if (options.mobile) {
+    const { width, height } = await img.metadata();
+    const left = Math.floor(width * 0.34);
+    img.extract({ left, top: 0, width: width - left, height }).resize(900);
+  }
+  if (options.thumb) img.resize({ width: options.sheet ? 440 : 760, withoutEnlargement: true });
+  await img.webp({ quality: options.sheet ? 80 : options.thumb ? 92 : 90 }).toFile(dest);
+}
+for (const key of ['hero', 'company', 'service']) {
+  await optimize('assets/' + key + '.png', 'dist/' + key + '.webp');
+  await optimize('assets/' + key + '.png', 'dist/' + key + '-mobile.webp', { mobile: true });
+}
+for (const p of products) {
+  await optimize('제품_에너팩/' + p.thumb, 'dist/thumb/' + p.slug + '.webp', { thumb: true });
+  for (const file of p.details) {
+    await copyFile('제품_에너팩/' + file, 'dist/img/' + file);
+    if (p.catalogTitle)
+      await optimize('제품_에너팩/' + file, 'dist/img/' + file + '.webp', { thumb: true, sheet: true });
+  }
+}
+
+const pages = {
+  '': home(),
+  company: company(),
+  service: service(),
+  contact: contact(),
+  location: location(),
+  products: catalog(),
+};
+for (const p of products) pages['products/' + p.slug] = product(p);
+for (const [route, html] of Object.entries(pages)) {
+  const path = 'dist/' + route;
+  await mkdir(path, { recursive: true });
+  await writeFile(path + '/index.html', html);
+}
+// Only remove obsolete generated pages and images. Never touch source images or other files.
+const current = new Set(products.map((p) => p.slug));
+for (const entry of await readdir('dist/products', { withFileTypes: true })) {
+  if (!entry.isDirectory() || current.has(entry.name) || !/^[a-z0-9-]+$/.test(entry.name)) continue;
+  const dir = 'dist/products/' + entry.name;
+  if ((await readdir(dir)).join() !== 'index.html') continue;
+  await unlink(dir + '/index.html');
+  await rmdir(dir);
+}
+const images = new Set(
+  products.flatMap((p) => p.details.flatMap((file) => (p.catalogTitle ? [file, file + '.webp'] : [file]))),
+);
+const thumbs = new Set(products.map((p) => p.slug + '.webp'));
+for (const [folder, expected] of [
+  ['dist/img/', images],
+  ['dist/thumb/', thumbs],
+]) {
+  for (const entry of await readdir(folder, { withFileTypes: true })) {
+    if (entry.isFile() && !expected.has(entry.name) && /\.(?:png|jpe?g|webp)$/i.test(entry.name))
+      await unlink(folder + entry.name);
+  }
+}
+console.log('Built ' + Object.keys(pages).length + ' pages in dist/');

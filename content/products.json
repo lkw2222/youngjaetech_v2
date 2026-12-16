@@ -1,0 +1,274 @@
+{
+  "categories": {
+    "cylinder": "유압 실린더·잭",
+    "pump": "유압펌프",
+    "puller": "풀러",
+    "tool": "볼팅·특수공구"
+  },
+  "products": [
+    {
+      "slug": "aluminium-jack",
+      "category": "cylinder",
+      "title": "알루미늄 유압잭",
+      "model": "Aluminium Jack",
+      "description": "장비를 자주 옮기는 현장에서 쓰기 좋은 가벼운 알루미늄 유압잭입니다.",
+      "thumb": "aluminium-jack-t.png",
+      "details": [
+        "aluminium-jack-d1.png"
+      ],
+      "featured": true
+    },
+    {
+      "slug": "low-height-jack",
+      "category": "cylinder",
+      "title": "낮은 높이 유압잭",
+      "model": "Low Height Jack",
+      "description": "장비 아래 공간이 좁을 때 사용하는 낮은 원통형 유압잭입니다.",
+      "thumb": "low-height-jack-t.png",
+      "details": [],
+      "featured": false
+    },
+    {
+      "slug": "flat-jack",
+      "category": "cylinder",
+      "title": "초저상 유압잭",
+      "model": "Flat Jack",
+      "description": "설비와 바닥 사이의 간격이 작은 현장을 위한 얇은 유압잭입니다.",
+      "thumb": "flat-jack-t.png",
+      "details": [
+        "flat-jack-d1.png",
+        "flat-jack-d2.png"
+      ],
+      "featured": true
+    },
+    {
+      "slug": "intro",
+      "category": "cylinder",
+      "title": "고하중 유압 실린더",
+      "model": "HCG · HCR · HCL · LPL",
+      "description": "대형 구조물과 중량물을 들어 올리는 고하중 실린더입니다. 시리즈별 치수와 용량은 아래 카탈로그에서 확인하실 수 있습니다.",
+      "thumb": "intro-t.jpg",
+      "details": [
+        "intro-d1.jpg",
+        "intro-d2.jpg",
+        "intro-d3.jpg",
+        "intro-d4.jpg",
+        "intro-d5.jpg",
+        "intro-d6.jpg",
+        "intro-d7.jpg",
+        "intro-d8.jpg",
+        "intro-d9.jpg",
+        "intro-d10.jpg",
+        "intro-d11.jpg",
+        "intro-d12.jpg",
+        "intro-d13.jpg",
+        "intro-d14.jpg",
+        "intro-d15.jpg",
+        "intro-d16.jpg",
+        "intro-d17.jpg",
+        "intro-d18.jpg",
+        "intro-d19.jpg"
+      ],
+      "featured": false,
+      "keywords": "HCL-2006 LPL-602 HCR-2006",
+      "catalogTitle": "고하중 실린더 카탈로그"
+    },
+    {
+      "slug": "single-acting-jack",
+      "category": "cylinder",
+      "title": "단동 유압잭",
+      "model": "Single Acting Jack",
+      "description": "한 방향으로 유압을 가해 하중을 들어 올리는 실린더입니다.",
+      "thumb": "single-acting-jack-t.png",
+      "details": [],
+      "featured": false
+    },
+    {
+      "slug": "double-acting-jack",
+      "category": "cylinder",
+      "title": "복동 유압잭",
+      "model": "Double Acting Jack",
+      "description": "전진과 복귀 양쪽에 유압을 사용하는 실린더입니다.",
+      "thumb": "double-acting-jack-t.png",
+      "details": [
+        "double-acting-jack-d1.png"
+      ],
+      "featured": false
+    },
+    {
+      "slug": "center-hole-jack",
+      "category": "cylinder",
+      "title": "구멍관통 유압잭",
+      "model": "Center Hole Jack",
+      "description": "중앙에 로드나 케이블을 통과시켜 당김 작업에 사용하는 유압잭입니다.",
+      "thumb": "center-hole-jack-t.png",
+      "details": [
+        "center-hole-jack-d1.png"
+      ],
+      "featured": false
+    },
+    {
+      "slug": "hand-pump",
+      "category": "pump",
+      "title": "핸드펌프",
+      "model": "Hand Pump",
+      "description": "전원이 없는 작업 현장에서도 손으로 유압을 공급할 수 있는 펌프입니다.",
+      "thumb": "hand-pump-t.png",
+      "details": [
+        "hand-pump-d1.png",
+        "hand-pump-d2.png"
+      ],
+      "featured": false
+    },
+    {
+      "slug": "electric-pump",
+      "category": "pump",
+      "title": "전동 유압펌프 · 1HP 이상",
+      "model": "Electric Pump",
+      "description": "전동 모터로 유압을 공급하는 1HP 이상 펌프입니다.",
+      "thumb": "electric-pump-t.png",
+      "details": [
+        "electric-pump-d1.png",
+        "electric-pump-d2.png"
+      ],
+      "featured": false
+    },
+    {
+      "slug": "electric-economy-pump",
+      "category": "pump",
+      "title": "경제형 전동 유압펌프",
+      "model": "Electric Economy Pump",
+      "description": "휴대와 이동을 고려한 소형 전동 유압펌프입니다.",
+      "thumb": "electric-economy-pump-t.png",
+      "details": [
+        "electric-economy-pump-d1.png"
+      ],
+      "featured": false
+    },
+    {
+      "slug": "air-pump",
+      "category": "pump",
+      "title": "에어 유압펌프",
+      "model": "Air Hydraulic Pump",
+      "description": "압축공기를 동력원으로 사용하는 유압펌프입니다.",
+      "thumb": "air-pump-t.png",
+      "details": [
+        "air-pump-d1.png"
+      ],
+      "featured": false
+    },
+    {
+      "slug": "bhp",
+      "category": "puller",
+      "title": "크로스 베어링 풀러 세트",
+      "model": "BHP Series · 6–22 ton",
+      "description": "베어링 분해에 필요한 유압 풀러와 부속품을 함께 구성한 세트입니다.",
+      "thumb": "bhp-t.png",
+      "details": [
+        "bhp-d1.png"
+      ],
+      "featured": false
+    },
+    {
+      "slug": "gps",
+      "category": "puller",
+      "title": "유압 싱크 그립 풀러 세트",
+      "model": "GPS Series · 13–45 ton",
+      "description": "집게가 동시에 움직여 작업물 중심을 맞출 수 있는 유압식 풀러 세트입니다.",
+      "thumb": "gps-t.png",
+      "details": [
+        "gps-d1.png"
+      ],
+      "featured": true
+    },
+    {
+      "slug": "mps",
+      "category": "puller",
+      "title": "싱크 그립 마스터 세트",
+      "model": "MPS Series · 13–45 ton",
+      "description": "기어와 베어링, 부싱 등의 분해 작업에 맞춰 부속품을 바꿀 수 있는 풀러 세트입니다.",
+      "thumb": "mps-t.png",
+      "details": [
+        "mps-d1.png"
+      ],
+      "featured": false
+    },
+    {
+      "slug": "sgm",
+      "category": "puller",
+      "title": "기계식 싱크 그립 풀러",
+      "model": "SGM Series · 1–20 ton",
+      "description": "나사식 스핀들과 함께 움직이는 집게로 기어나 풀리를 분리합니다.",
+      "thumb": "sgm-t.png",
+      "details": [
+        "sgm-d1.png"
+      ],
+      "featured": false
+    },
+    {
+      "slug": "sg",
+      "category": "puller",
+      "title": "싱크 그립 풀러",
+      "model": "SG Series",
+      "description": "작업물에 집게를 고르게 맞춰 분리하는 풀러입니다. 모델별 치수와 구성을 확인하세요.",
+      "thumb": "sg-t.jpg",
+      "details": [
+        "sg-d1.png",
+        "torque-wrench-d1.png"
+      ],
+      "featured": false
+    },
+    {
+      "slug": "puller",
+      "category": "puller",
+      "title": "안전작업용 유압풀러",
+      "model": "Posi-Lock Puller",
+      "description": "집게를 고정하는 케이지가 있는 유압식 풀러입니다.",
+      "thumb": "puller-t.png",
+      "details": [
+        "puller-d1.png",
+        "puller-d2.png"
+      ],
+      "featured": false
+    },
+    {
+      "slug": "torque-wrench",
+      "category": "tool",
+      "title": "유압토크렌치",
+      "model": "Hydraulic Torque Wrench",
+      "description": "볼트와 너트를 체결하거나 풀 때 사용합니다. 소켓형과 관통형이 있습니다.",
+      "thumb": "torque-wrench-t.png",
+      "details": [
+        "torque-wrench-d2.png",
+        "torque-wrench-d3.png"
+      ],
+      "featured": false
+    },
+    {
+      "slug": "nut-splitter",
+      "category": "tool",
+      "title": "너트 커터기",
+      "model": "Nut Splitter",
+      "description": "부식되거나 고착된 너트를 절단해 분리하는 공구입니다.",
+      "thumb": "nut-splitter-t.png",
+      "details": [
+        "nut-splitter-d1.png",
+        "nut-splitter-d2.png"
+      ],
+      "featured": false
+    },
+    {
+      "slug": "wedge-spread",
+      "category": "tool",
+      "title": "틈새용 유압잭",
+      "model": "Wedge Spread",
+      "description": "쐐기 모양으로 좁은 틈을 벌리는 유압공구입니다.",
+      "thumb": "wedge-spread-t.png",
+      "details": [
+        "wedge-spread-d1.png",
+        "wedge-spread-d2.png"
+      ],
+      "featured": false
+    }
+  ]
+}

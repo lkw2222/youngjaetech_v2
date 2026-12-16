@@ -1,0 +1,209 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
+import { createApp } from '../server.mjs';
+import { products, site, validateCatalog } from '../src/products.mjs';
+
+test('제품 JSON 추가·숨김 및 잘못된 입력', async () => {
+  const source = JSON.parse(await readFile('content/products.json', 'utf8'));
+  const demo = {
+    ...source.products.find((p) => p.visible !== false),
+    slug: 'test-added',
+    title: 'A & B',
+    featured: true,
+  };
+  source.products.push(demo);
+  const added = validateCatalog(source);
+  assert.equal(added.products.at(-1).title, 'A &amp; B');
+  assert.equal(added.products.length, products.length + 1);
+  demo.visible = false;
+  assert.equal(validateCatalog(source).products.length, products.length);
+  demo.visible = true;
+  const thumb = demo.thumb;
+  demo.thumb = 'missing-test-img.jpg';
+  assert.throws(() => validateCatalog(source), /이미지/);
+  demo.thumb = thumb;
+  demo.slug = source.products[0].slug;
+  assert.throws(() => validateCatalog(source), /중복/);
+});
+test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
+  const server = createApp().listen(0, '127.0.0.1');
+  t.after(() => server.close());
+  await once(server, 'listening');
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' });
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  });
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !m.location().url.startsWith('https://formspree.io/')) errors.push(m.text());
+  });
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('response', (r) => {
+    if (r.status() >= 400 && !r.url().startsWith('https://formspree.io/')) errors.push(r.url());
+  });
+  const el = (sel) => page.locator(sel);
+  const click = (sel) => el(sel).click();
+
+  await t.test('모바일 슬라이드, 내비게이션과 필터', async () => {
+    await page.goto(origin);
+    assert.equal(await el('.active h1 strong').innerText(), site.home.slides[0].accent);
+    await click('.next');
+    assert.equal(await el('.active h2 strong').innerText(), site.home.slides[1].accent);
+    await click('.prev');
+    await click('.menu');
+    await click('nav a[href="/products/"]');
+    assert.equal(await el('.card:visible').count(), products.length);
+    const first = products[0];
+    await click('[data-filter="' + first.category + '"]');
+    assert.equal(
+      await el('.card:visible').count(),
+      products.filter((p) => p.category === first.category).length,
+    );
+    await page.fill('.search input', first.slug);
+    assert.ok((await el('.card:visible').count()) >= 1);
+    await page.fill('.search input', '없는제품');
+    await click('.empty button');
+    assert.equal(await el('.card:visible').count(), products.length);
+  });
+
+  await t.test('카탈로그 선택 방지와 클릭 확대·드래그·축소', async (t) => {
+    const book = products.find((p) => p.catalogTitle && p.details.length);
+    if (!book) return t.skip('등록된 카탈로그가 없습니다.');
+    await page.goto(origin + '/products/' + book.slug + '/');
+    const selection = (selector) => el(selector).first().evaluate((node) => getComputedStyle(node).userSelect);
+    assert.notEqual(await selection('.detail h1'), 'none');
+    assert.equal(await selection('.sheet-list'), 'none');
+    assert.equal(await el('.sheet img').first().evaluate((img) => img.draggable), false);
+    await click('.sheet:first-child');
+    assert.equal(await selection('.viewer-bar'), 'none');
+    assert.equal(await selection('.viewer'), 'none');
+    await el('.viewer img').evaluate((img) => img.decode());
+    assert.equal(await el('.viewer img').evaluate((img) => img.draggable), false);
+    await click('.viewer img');
+    const offset = await el('.viewer.zoomed').evaluate((viewer) => {
+      viewer.scrollTo(60, 80);
+      return [viewer.scrollLeft, viewer.scrollTop];
+    });
+    assert.deepEqual(offset, [60, 80]);
+    await page.mouse.move(250, 400);
+    await page.mouse.down();
+    await page.mouse.move(150, 260, { steps: 8 });
+    await page.mouse.up();
+    assert.equal(await el('.viewer.zoomed').count(), 1);
+    assert.equal(await el('.panning').count(), 0);
+    assert.deepEqual(
+      await el('.viewer').evaluate((viewer) => [viewer.scrollLeft, viewer.scrollTop]),
+      [160, 220],
+    );
+    await page.mouse.click(150, 260);
+    assert.equal(await el('.viewer.zoomed').count(), 0);
+    await el('.viewer img').tap();
+    assert.equal(await el('.viewer.zoomed').count(), 1);
+    const touch = await page.context().newCDPSession(page);
+    const top = await el('.viewer').evaluate((viewer) => viewer.scrollTop);
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 180, y: 400 }] });
+    for (let y = 380; y >= 250; y -= 20) {
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 180, y }] });
+    }
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await touch.detach();
+    await page.waitForFunction((y) => document.querySelector('.viewer.zoomed')?.scrollTop > y, top);
+    await click('dialog .next');
+    assert.equal(await el('.viewer.zoomed').count(), 0);
+    assert.equal(await page.evaluate(() => window.getSelection().toString()), '');
+    await page.keyboard.press('Escape');
+  });
+
+  await t.test('자료 확대 및 제품별 Formspree 전송과 오류 복구', async () => {
+    const item = products.find((p) => p.details.length);
+    await page.goto(origin + '/products/' + item.slug + '/');
+    assert.equal(await el('.sheet').count(), item.details.length);
+    await click('.sheet:first-child');
+    if (item.details.length > 1) await click('dialog .prev');
+    assert.equal(
+      await el('.viewer img').getAttribute('src'),
+      '/img/' + encodeURIComponent(item.details.at(-1)),
+    );
+    await click('.zoom');
+    assert.equal(await el('.viewer.zoomed').count(), 1);
+    await page.keyboard.press('Escape');
+    await click('.detail .btn');
+    assert.equal(await el('select').inputValue(), item.slug);
+    const endpoint = 'https://formspree.io/f/' + site.formspreeId;
+    const requests = [];
+    // Intercept every external request, including ordinary form navigation.
+    await page.route('**/*', async (route) => {
+      const req = route.request();
+      if (new URL(req.url()).origin === origin) return route.continue();
+      if (req.url() !== endpoint) return route.abort();
+      requests.push(req);
+      const rejected = requests.length === 1;
+      await route.fulfill({
+        status: rejected ? 422 : 200,
+        headers: { 'Access-Control-Allow-Origin': origin },
+        json: rejected ? { errors: [{ message: 'Invalid input' }] } : { ok: true },
+      });
+    });
+    assert.equal(await el('form').getAttribute('action'), endpoint);
+    assert.equal(await el('form').getAttribute('method'), 'post');
+    await click('[type=submit]');
+    assert.equal(requests.length, 0);
+    await page.fill('[name=name]', '테스트');
+    await page.fill('[name=phone]', '010-0000-0000');
+    await page.fill('[name=email]', 'test@example.com');
+    await page.fill('[name=message]', '테스트 & 견적');
+    await click('[type=submit]');
+    await el('[role=alert]').waitFor();
+    assert.equal(await el('[name=message]').inputValue(), '테스트 & 견적');
+    assert.ok(await el('[type=submit]').isEnabled());
+    await click('[type=submit]');
+    await el('.sent').waitFor();
+    assert.equal(requests.length, 2);
+    assert.ok(await el('form').isHidden());
+    const request = requests[1];
+    assert.equal(request.method(), 'POST');
+    assert.equal(request.headers().accept, 'application/json');
+    const payload = await new Response(request.postDataBuffer(), {
+      headers: { 'Content-Type': request.headers()['content-type'] },
+    }).formData();
+    assert.equal(payload.get('name'), '테스트');
+    assert.equal(payload.get('email'), 'test@example.com');
+    assert.equal(payload.get('phone'), '010-0000-0000');
+    assert.equal(payload.get('message'), '테스트 & 견적');
+    assert.ok(payload.get('product').includes(item.title));
+    assert.ok(payload.get('subject').includes(item.title));
+  });
+  await t.test('정적 페이지, 링크 및 모바일 오버플로', async () => {
+    const routes = [
+      '/',
+      '/products/',
+      '/company/',
+      '/contact/',
+      '/service/',
+      '/location/',
+      ...products.map((p) => '/products/' + p.slug + '/'),
+    ];
+    for (const route of routes) {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.goto(origin + route);
+      await page.evaluate(() => document.fonts.ready);
+      for (const width of [320, 768, 1440]) {
+        await page.setViewportSize({ width, height: 800 });
+        const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+        assert.equal(scrollWidth, width, route + ' at ' + width + 'px has width ' + scrollWidth);
+      }
+      const links = await el('a').evaluateAll((links) => links.map((a) => a.href));
+      for (const link of links)
+        if (link.startsWith(origin)) assert.ok(routes.includes(new URL(link).pathname), link);
+    }
+    assert.deepEqual(errors, []);
+  });
+});
