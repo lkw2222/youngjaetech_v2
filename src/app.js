@@ -131,12 +131,15 @@ if (one('.filters')) {
       else link.removeAttribute('aria-current');
     }
     const query = clean(search.value);
+    const categorySearch = active === 'all' ? '' : '?category=' + active;
     let count = 0;
     for (const card of cards) {
       card.hidden =
         (active !== 'all' && active !== card.dataset.category) ||
         !clean(card.dataset.keywords).includes(query);
-      if (!card.hidden) count++;
+      if (card.hidden) continue;
+      if (card.search !== categorySearch) card.search = categorySearch;
+      count++;
     }
     one('.count').textContent = (active === 'all' && !search.value ? '전체 ' : '검색 결과 ') + count + '개';
     one('.empty').hidden = !!count;
@@ -159,6 +162,13 @@ if (one('.filters')) {
     filter();
   };
   filter();
+}
+
+const backToProducts = one('.detail .back');
+if (backToProducts) {
+  // Keep each tab's return path independent, including after a reload.
+  const category = new URLSearchParams(location.search).get('category');
+  if (category === backToProducts.dataset.category) backToProducts.search = '?category=' + category;
 }
 
 const dialog = one('dialog');

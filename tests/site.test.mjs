@@ -147,6 +147,43 @@ test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
     assert.equal(await el('.card:visible').count(), products.length);
   });
 
+  await t.test('상세 페이지에서 전체 제품보기로 돌아갈 때 선택한 분류 유지', async () => {
+    const list = base + '/products/';
+    const back = el('.detail .back');
+    const card = el('.card:visible').first();
+    await page.goto(list);
+    for (const id of Object.keys(categories)) {
+      const items = products.filter((p) => p.category === id);
+      if (!items.length) continue;
+      await click('[data-filter="' + id + '"]');
+      await card.click();
+      assert.equal(page.url(), list + items[0].slug + '/?category=' + id);
+      await back.click();
+      assert.equal(page.url(), list + '?category=' + id);
+      assert.equal(await el('.filters [aria-pressed=true]').getAttribute('data-filter'), id);
+      assert.equal(await el('.card:visible').count(), items.length);
+    }
+
+    await click('[data-filter="all"]');
+    await card.click();
+    assert.equal(await back.evaluate((a) => a.href), list);
+
+    const item = products[0];
+    const filtered = list + '?category=' + item.category;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(filtered);
+    await card.tap();
+    await page.waitForURL(list + item.slug + '/?category=' + item.category);
+    await page.reload();
+    await back.tap();
+    await page.waitForURL(filtered);
+    assert.equal(await el('.filters [aria-pressed=true]').getAttribute('data-filter'), item.category);
+    for (const suffix of ['', '?category=invalid']) {
+      await page.goto(list + item.slug + '/' + suffix);
+      assert.equal(await back.evaluate((a) => a.href), list);
+    }
+  });
+
   await t.test('카탈로그 선택 방지와 클릭 확대·드래그·축소', async (t) => {
     const book = products.find((p) => p.catalogTitle && p.details.length > 1);
     if (!book) return t.skip('등록된 카탈로그가 없습니다.');

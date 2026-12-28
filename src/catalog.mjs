@@ -54,7 +54,7 @@ export function product(p) {
     'products',
     p.title,
     `<section class="wrap section detail">
-    <a class="back" href="/products/">${icon('left')} 전체 제품보기</a>
+    <a class="back" href="/products/" data-category="${p.category}">${icon('left')} 전체 제품보기</a>
     <div class="split">${preview(p)}
       <div>${label('Enerpac')}<h1>${p.title}</h1><strong>${p.model}</strong>
         <p>${p.description}</p>
