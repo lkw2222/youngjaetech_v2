@@ -58,11 +58,13 @@ export function validateCatalog({ categories, products }) {
       throw new Error(where + ' — 등록되지 않은 분류 ' + p.category);
     if (!Array.isArray(p.details))
       throw new Error(where + ' — 상세 자료가 없으면 details에 []를 입력하세요.');
-    for (const key of ['featured', 'visible'])
+    for (const key of ['featured', 'visible', 'fillThumb'])
       if (key in p && typeof p[key] !== 'boolean')
         throw new Error(where + ' — ' + key + '는 true 또는 false로 입력하세요.');
     if (p.visible === false) continue;
-    for (const file of [p.thumb, ...p.details]) {
+    const files = [p.thumb, ...p.details];
+    if ('featuredImage' in p) files.push(p.featuredImage);
+    for (const file of files) {
       if (
         typeof file !== 'string' ||
         !/^[-\w가-힣 .]+\.(?:png|jpe?g|webp)$/i.test(file) ||

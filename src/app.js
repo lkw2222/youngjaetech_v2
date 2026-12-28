@@ -82,11 +82,12 @@ if (one('.filters')) {
   search.value = params.get('q') || '';
   function filter() {
     buttons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.filter === active)));
+    const query = clean(search.value);
     let count = 0;
     for (const card of cards) {
       card.hidden =
         (active !== 'all' && active !== card.dataset.category) ||
-        !clean(card.dataset.keywords).includes(clean(search.value));
+        !clean(card.dataset.keywords).includes(query);
       if (!card.hidden) count++;
     }
     one('.count').textContent = (active === 'all' && !search.value ? '전체 ' : '검색 결과 ') + count + '개';

@@ -46,6 +46,6 @@ export default function home() {
   </section>
   <section class="range section"><div class="wrap" data-reveal><div class="row">
     <div>${label('Products')}<h2>${copy.productsTitle}</h2></div>${button('/products/', '전체 제품보기', 'plain')}
-  </div>${grid(featured.length ? featured : products.slice(0, 3))}</div></section>`,
+  </div>${grid(featured.length ? featured : products.slice(0, 3), { home: true })}</div></section>`,
   );
 }

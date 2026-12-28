@@ -1,13 +1,18 @@
 import { icon, label, button, layout } from './layout.mjs';
 import { categories, products } from './products.mjs';
 
-const thumb = (p) => `<img loading="lazy" src="/thumb/${p.slug}.webp" alt="${p.title}">`;
-export const grid = (items) =>
+function preview(p, home = false) {
+  const field = home && p.featuredImage;
+  const src = field ? '/img/' + encodeURIComponent(field) : '/thumb/' + p.slug + '.webp';
+  const style = field ? ' field' : p.fillThumb ? ' photo' : '';
+  return `<div class="preview${style}"><img loading="lazy" src="${src}" alt="${p.title}${field ? ' 사용 현장' : ''}"></div>`;
+}
+export const grid = (items, { home = false } = {}) =>
   `<div class="grid">${items
     .map(
       (p) => `
   <a class="card" data-category="${p.category}" data-keywords="${p.slug} ${categories[p.category]} ${p.title} ${p.model} ${p.keywords || ''}" href="/products/${p.slug}/">
-  <div class="preview">${thumb(p)}</div>
+  ${preview(p, home)}
   <div class="card-copy"><span>${p.model}</span><h3>${p.title}</h3>${icon('upRight')}</div></a>`,
     )
     .join('')}</div>`;
@@ -22,7 +27,7 @@ export function catalog() {
       <div class="filters">${Object.entries({ all: '전체', ...categories })
         .map(([id, title]) => `<button aria-pressed="${id === 'all'}" data-filter="${id}">${title}</button>`)
         .join('')}</div>
-      <label class="search">${icon('search')}<input type="search" aria-label="제품명 또는 시리즈 검색" placeholder="제품명 또는 시리즈 검색"></label>
+      <label class="search">${icon('search')}<input type="search" aria-label="제품명, 시리즈, 모델명 검색" placeholder="제품명, 시리즈, 모델명 검색"></label>
     </div>
     <p class="count" aria-live="polite">전체 ${products.length}개</p>
     ${grid(products)}
@@ -43,7 +48,7 @@ export function product(p) {
     p.title,
     `<section class="wrap section detail">
     <a class="back" href="/products/">${icon('left')} 전체 제품보기</a>
-    <div class="split"><div class="preview">${thumb(p)}</div>
+    <div class="split">${preview(p)}
       <div>${label('Enerpac')}<h1>${p.title}</h1><strong>${p.model}</strong>
         <p>${p.description}</p>
         ${!sheets ? '<p>모델별 규격은 영재기술에 문의해 주세요.</p>' : ''}

@@ -31,6 +31,7 @@ for (const key of ['hero', 'company', 'service']) {
 }
 for (const p of products) {
   await optimize('제품_에너팩/' + p.thumb, 'dist/thumb/' + p.slug + '.webp', { thumb: true });
+  if (p.featuredImage) await copyFile('제품_에너팩/' + p.featuredImage, 'dist/img/' + p.featuredImage);
   for (const file of p.details) {
     await copyFile('제품_에너팩/' + file, 'dist/img/' + file);
     if (p.catalogTitle)
@@ -67,6 +68,7 @@ for (const entry of await readdir('dist/products', { withFileTypes: true })) {
 const images = new Set(
   products.flatMap((p) => p.details.flatMap((file) => (p.catalogTitle ? [file, file + '.webp'] : [file]))),
 );
+for (const p of products) if (p.featuredImage) images.add(p.featuredImage);
 const thumbs = new Set(products.map((p) => p.slug + '.webp'));
 for (const [folder, expected] of [
   ['dist/img/', images],

@@ -1,5 +1,5 @@
 import { icon, label, button, layout, address, tel, phone, mail } from './layout.mjs';
-import { products, site, lines, mapQuery } from './products.mjs';
+import { categories, products, site, lines, mapQuery } from './products.mjs';
 
 const { company: info, about } = site;
 const banner = (image, english, title) =>
@@ -41,6 +41,15 @@ export function location() {
 }
 
 export function contact() {
+  const productOptions = Object.entries(categories)
+    .map(([id, name]) => {
+      const options = products
+        .filter((p) => p.category === id)
+        .map((p) => `<option value="${p.slug}">${p.title} (${p.model})</option>`)
+        .join('');
+      return options ? `<optgroup label="${name}">${options}</optgroup>` : '';
+    })
+    .join('');
   return layout(
     'contact',
     '상담 및 견적문의',
@@ -55,7 +64,7 @@ export function contact() {
       <label>연락처<input name="phone" type="tel" autocomplete="tel" pattern="[0-9 +\\-\\(\\)]{7,24}" maxlength="24" required placeholder="010-0000-0000"></label>
     </div>
     <label>이메일 <small>(선택)</small><input name="email" type="email" autocomplete="email" maxlength="150" placeholder="example@company.com"></label>
-    <label>문의 제품<select name="product"><option value="">일반 상담 및 기술지원</option>${products.map((p) => `<option value="${p.slug}">${p.title} (${p.model})</option>`).join('')}</select></label>
+    <label>문의 제품<select name="product"><option value="">일반 상담 및 기술지원</option>${productOptions}</select></label>
     <label>제목<input name="subject" required maxlength="120" placeholder="문의 제목을 입력해 주세요"></label>
     <label>내용<textarea name="message" required maxlength="1500" rows="6" placeholder="제품 모델, 수량, 작업 환경 등을 알려주시면 상담에 도움이 됩니다."></textarea></label>
     <div class="mail-note">입력하신 정보는 상담 및 견적 회신을 위해 Formspree를 통해 ${info.name}에 전달됩니다. 도면이나 사진은 ${mail}으로 보내 주세요.</div>

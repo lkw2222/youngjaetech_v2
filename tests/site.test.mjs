@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import express from 'express';
 import { createApp } from '../server.mjs';
-import { products, site, validateCatalog } from '../src/products.mjs';
+import { categories, products, site, validateCatalog } from '../src/products.mjs';
 
 test('제품 JSON 추가·숨김 및 잘못된 입력', async () => {
   const source = JSON.parse(await readFile('content/products.json', 'utf8'));
@@ -26,6 +26,9 @@ test('제품 JSON 추가·숨김 및 잘못된 입력', async () => {
   demo.thumb = 'missing-test-img.jpg';
   assert.throws(() => validateCatalog(source), /이미지/);
   demo.thumb = thumb;
+  demo.featuredImage = '../test.png';
+  assert.throws(() => validateCatalog(source), /이미지/);
+  delete demo.featuredImage;
   demo.slug = source.products[0].slug;
   assert.throws(() => validateCatalog(source), /중복/);
 });
@@ -58,6 +61,11 @@ test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
   await t.test('모바일 슬라이드, 내비게이션과 필터', async () => {
     await page.goto(base + '/');
     assert.equal(await el('.active h1 strong').innerText(), site.home.slides[0].accent);
+    for (const p of products.filter((p) => p.featured && p.featuredImage)) {
+      const photo = el(`.range a[href$="/products/${p.slug}/"] img`);
+      assert.equal(await photo.evaluate((img) => img.src), base + '/img/' + encodeURIComponent(p.featuredImage));
+      await photo.evaluate((img) => img.decode());
+    }
     await click('.next');
     assert.equal(await el('.active h2 strong').innerText(), site.home.slides[1].accent);
     await click('.prev');
@@ -65,11 +73,14 @@ test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
     await click('nav a[href$="/products/"]');
     assert.equal(await el('.card:visible').count(), products.length);
     const first = products[0];
+    for (const category of Object.keys(categories)) {
+      await click('[data-filter="' + category + '"]');
+      assert.equal(
+        await el('.card:visible').count(),
+        products.filter((p) => p.category === category).length,
+      );
+    }
     await click('[data-filter="' + first.category + '"]');
-    assert.equal(
-      await el('.card:visible').count(),
-      products.filter((p) => p.category === first.category).length,
-    );
     await page.fill('.search input', first.slug);
     assert.ok((await el('.card:visible').count()) >= 1);
     await page.fill('.search input', '없는제품');
@@ -78,7 +89,7 @@ test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
   });
 
   await t.test('카탈로그 선택 방지와 클릭 확대·드래그·축소', async (t) => {
-    const book = products.find((p) => p.catalogTitle && p.details.length);
+    const book = products.find((p) => p.catalogTitle && p.details.length > 1);
     if (!book) return t.skip('등록된 카탈로그가 없습니다.');
     await page.goto(base + '/products/' + book.slug + '/');
     const selection = (selector) => el(selector).first().evaluate((node) => getComputedStyle(node).userSelect);
@@ -140,6 +151,8 @@ test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
     await page.keyboard.press('Escape');
     await click('.detail .btn');
     assert.equal(await el('select').inputValue(), item.slug);
+    assert.equal(await el('optgroup option').count(), products.length);
+    assert.equal(await el('option:checked').evaluate((option) => option.parentElement.label), categories[item.category]);
     const endpoint = 'https://formspree.io/f/' + site.formspreeId;
     const requests = [];
     // Intercept every external request, including ordinary form navigation.

@@ -42,15 +42,19 @@ GitHub Pages의 배포 소스는 저장소 Settings → Pages → GitHub Actions
 | 항목 | 관리 방법 |
 | --- | --- |
 | slug | 주소에 쓰는 고유 코드. 영문 소문자와 숫자, 단어 사이 하이픈을 씁니다. 기존 코드 변경 시 상세 주소가 바뀝니다. |
-| category | 파일 위쪽 categories에 등록한 분류 코드. 기존 분류는 cylinder, pump, puller, tool입니다. 새 분류도 같은 JSON에 추가합니다. |
+| category | 파일 위쪽 categories에 등록한 분류 코드. 현재 cylinder, pump, component, press, puller, tool, bolting이 있습니다. 분류를 추가하면 제품 필터와 견적문의 목록에 함께 반영됩니다. |
 | title, model, description | 한글 제품명, 시리즈·모델, 상세 설명입니다. |
 | thumb, details | 제품_에너팩 폴더 안의 대표 이미지 한 장과 순서대로 표시할 상세 이미지 목록입니다. PNG, JPG, JPEG, WebP를 지원합니다. 파일명에 경로를 넣지 마세요. 상세 이미지가 없으면 []를 씁니다. |
+| fillThumb | true면 목록과 상세에서 사진 주변의 여백을 없앱니다. 배경이 있는 제품 사진에 사용합니다. |
 | featured | true면 메인에 표시합니다. 아무것도 지정하지 않으면 공개 제품 중 앞 3개를 표시합니다. |
+| featuredImage | 메인에 따로 표시할 현장 사진 파일명입니다. 제품_에너팩 폴더에 가로형 이미지를 넣습니다. 생략하면 thumb를 사용합니다. |
 | visible | false면 목록, 상세, 메인과 견적 선택에서 제외합니다. 생략하면 공개합니다. |
 | keywords | 추가 검색어를 공백으로 구분한 문자열입니다. 선택 항목입니다. |
 | catalogTitle | 여러 장의 문서를 썸네일 목록으로 보여 줄 때 쓰는 제목입니다. 선택 항목입니다. |
 
 제품 순서는 배열 순서입니다. 원본 `제품_에너팩/enerpac.json`은 보관용이며 수정할 필요가 없습니다. 원본 중 SG 풀러 도면인 torque-wrench-d1.png는 SG 자료로 연결했습니다.
+
+스캔 카탈로그는 페이지별 WebP 파일로 저장해 `details`에 순서대로 넣고 `catalogTitle`을 지정합니다. 예를 들어 XC 펌프는 `xc-pump-catalog-1.webp`와 `xc-pump-catalog-2.webp`를 사용합니다. 빌드할 때 작은 미리보기가 생성되며, 방문자가 자료를 열면 확대용 이미지를 불러옵니다. 원본 PDF는 빌드에 필요하지 않습니다.
 
 ## 회사 정보와 문의
 
