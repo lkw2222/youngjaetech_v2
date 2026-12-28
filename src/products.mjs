@@ -44,6 +44,7 @@ export const mapQuery = encodeURIComponent(data.company.address);
 export function validateCatalog({ categories, products }) {
   const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
   const used = new Set();
+  const visible = [];
   for (const id of Object.keys(categories)) {
     if (!slug.test(id) || id === 'all') throw new Error('사용할 수 없는 분류 코드 — ' + id);
     required(categories, [id], 'categories');
@@ -72,7 +73,18 @@ export function validateCatalog({ categories, products }) {
       )
         throw new Error(where + ' — 제품_에너팩 폴더의 이미지 파일명을 확인하세요. ' + file);
     }
+    if ('catalogPdf' in p) {
+      const file = p.catalogPdf;
+      const pdf = typeof file === 'string' && /^[-\w가-힣 .]+\.pdf$/i.test(file)
+        ? statSync('제품_에너팩/' + file, { throwIfNoEntry: false })
+        : undefined;
+      if (!pdf?.isFile() || !pdf.size)
+        throw new Error(where + ' — 제품_에너팩 폴더의 PDF 파일명을 확인하세요. ' + file);
+      visible.push({ ...p, pdfBytes: pdf.size });
+    } else {
+      visible.push(p);
+    }
   }
-  return escapeText({ categories, products: products.filter((p) => p.visible !== false) });
+  return escapeText({ categories, products: visible });
 }
 export const { categories, products } = validateCatalog(read('products'));

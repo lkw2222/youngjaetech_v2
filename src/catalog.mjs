@@ -35,6 +35,13 @@ export function catalog() {
   </section>`,
   );
 }
+function catalogDownload(p) {
+  if (!p.catalogPdf) return '';
+  const size = p.pdfBytes < 1e6 ? Math.ceil(p.pdfBytes / 1000) + ' KB' : (p.pdfBytes / 1e6).toFixed(1) + ' MB';
+  return `<a class="btn dark pdf-download" href="/catalogs/${p.slug}.pdf" download="에너팩 ${p.title}.pdf">
+    ${icon('download')} 원본 PDF 다운로드 <small>${size}</small>
+  </a>`;
+}
 export function product(p) {
   const sheets = p.details
     .map(
@@ -51,17 +58,22 @@ export function product(p) {
     <div class="split">${preview(p)}
       <div>${label('Enerpac')}<h1>${p.title}</h1><strong>${p.model}</strong>
         <p>${p.description}</p>
-        ${!sheets ? '<p>모델별 규격은 영재기술에 문의해 주세요.</p>' : ''}
+        ${!sheets && !p.catalogPdf ? '<p>모델별 규격은 영재기술에 문의해 주세요.</p>' : ''}
         ${button('/contact/?product=' + p.slug, '이 제품 견적문의', 'primary', 'upRight')}
       </div>
     </div>
     ${
-      sheets
+      sheets || p.catalogPdf
         ? `<div class="sheets ${p.catalogTitle ? 'brochure' : ''}">
-      <h2>${p.catalogTitle || '제품 상세 자료'}</h2>
-      <p>이미지를 누르면 크게 볼 수 있습니다.</p>
-      <div class="sheet-list">${sheets}</div></div>
-    <dialog aria-label="제품 자료 확대"><div class="viewer-bar">
+      <div class="row sheet-header"><div><h2>${p.catalogTitle || '제품 상세 자료'}</h2>
+      ${sheets ? '<p>이미지를 누르면 크게 볼 수 있습니다.</p>' : ''}</div>
+      ${catalogDownload(p)}</div>
+      ${sheets ? `<div class="sheet-list">${sheets}</div>` : ''}</div>`
+        : ''
+    }
+    ${
+      sheets
+        ? `<dialog aria-label="제품 자료 확대"><div class="viewer-bar">
     <button class="circle prev" aria-label="이전 자료">${icon('left')}</button><span aria-live="polite"></span><button class="circle next" aria-label="다음 자료">${icon('arrow')}</button>
     <button class="circle zoom" aria-label="확대 또는 축소" aria-pressed="false">${icon('zoom')}</button>
     <button class="circle close" aria-label="닫기">${icon('close')}</button></div>

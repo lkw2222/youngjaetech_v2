@@ -7,6 +7,7 @@ import { products } from './src/products.mjs';
 
 await mkdir('dist/img', { recursive: true });
 await mkdir('dist/thumb', { recursive: true });
+await mkdir('dist/catalogs', { recursive: true });
 for (const file of ['style.css', 'app.js']) await copyFile('src/' + file, 'dist/' + file);
 for (const file of ['mark.svg', 'map.svg']) await copyFile('assets/' + file, 'dist/' + file);
 await copyFile(
@@ -32,6 +33,7 @@ for (const key of ['hero', 'company', 'service']) {
 for (const p of products) {
   await optimize('제품_에너팩/' + p.thumb, 'dist/thumb/' + p.slug + '.webp', { thumb: true });
   if (p.featuredImage) await copyFile('제품_에너팩/' + p.featuredImage, 'dist/img/' + p.featuredImage);
+  if (p.catalogPdf) await copyFile('제품_에너팩/' + p.catalogPdf, 'dist/catalogs/' + p.slug + '.pdf');
   for (const file of p.details) {
     await copyFile('제품_에너팩/' + file, 'dist/img/' + file);
     if (p.catalogTitle)
@@ -56,7 +58,7 @@ for (const [route, html] of Object.entries(pages)) {
   const output = html.replace(/\b(href|src|srcset|data-full)="\/(?!\/)/g, `$1="${root}`);
   await writeFile(path + '/index.html', output);
 }
-// Only remove obsolete generated pages and images. Never touch source images or other files.
+// Only remove obsolete generated pages and assets under dist/.
 const current = new Set(products.map((p) => p.slug));
 for (const entry of await readdir('dist/products', { withFileTypes: true })) {
   if (!entry.isDirectory() || current.has(entry.name) || !/^[a-z0-9-]+$/.test(entry.name)) continue;
@@ -70,12 +72,14 @@ const images = new Set(
 );
 for (const p of products) if (p.featuredImage) images.add(p.featuredImage);
 const thumbs = new Set(products.map((p) => p.slug + '.webp'));
-for (const [folder, expected] of [
-  ['dist/img/', images],
-  ['dist/thumb/', thumbs],
+const catalogs = new Set(products.filter((p) => p.catalogPdf).map((p) => p.slug + '.pdf'));
+for (const [folder, expected, pattern] of [
+  ['dist/img/', images, /\.(?:png|jpe?g|webp)$/i],
+  ['dist/thumb/', thumbs, /\.webp$/i],
+  ['dist/catalogs/', catalogs, /^[a-z0-9-]+\.pdf$/],
 ]) {
   for (const entry of await readdir(folder, { withFileTypes: true })) {
-    if (entry.isFile() && !expected.has(entry.name) && /\.(?:png|jpe?g|webp)$/i.test(entry.name))
+    if (entry.isFile() && !expected.has(entry.name) && pattern.test(entry.name))
       await unlink(folder + entry.name);
   }
 }

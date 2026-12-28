@@ -5,6 +5,7 @@ const icons = {
   upRight: 'M5 19 19 5M6 5h13v13',
   left: 'M20 12H4m7-7-7 7 7 7',
   down: 'M12 2v20m-7-7 7 7 7-7',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
   up: 'M12 21V3m-7 7 7-7 7 7',
   close: 'M5 5l14 14M5 19 19 5',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',

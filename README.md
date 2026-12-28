@@ -51,10 +51,13 @@ GitHub Pages의 배포 소스는 저장소 Settings → Pages → GitHub Actions
 | visible | false면 목록, 상세, 메인과 견적 선택에서 제외합니다. 생략하면 공개합니다. |
 | keywords | 추가 검색어를 공백으로 구분한 문자열입니다. 선택 항목입니다. |
 | catalogTitle | 여러 장의 문서를 썸네일 목록으로 보여 줄 때 쓰는 제목입니다. 선택 항목입니다. |
+| catalogPdf | 원본 카탈로그 다운로드용 PDF 파일명입니다. 예를 들어 `제품_에너팩/xc-pump.pdf`를 넣고 `"catalogPdf": "xc-pump.pdf"`로 지정합니다. 생략하면 다운로드 버튼이 표시되지 않습니다. |
 
 제품 순서는 배열 순서입니다. 원본 `제품_에너팩/enerpac.json`은 보관용이며 수정할 필요가 없습니다. 원본 중 SG 풀러 도면인 torque-wrench-d1.png는 SG 자료로 연결했습니다.
 
-스캔 카탈로그는 페이지별 WebP 파일로 저장해 `details`에 순서대로 넣고 `catalogTitle`을 지정합니다. 예를 들어 XC 펌프는 `xc-pump-catalog-1.webp`와 `xc-pump-catalog-2.webp`를 사용합니다. 빌드할 때 작은 미리보기가 생성되며, 방문자가 자료를 열면 확대용 이미지를 불러옵니다. 원본 PDF는 빌드에 필요하지 않습니다.
+스캔 카탈로그는 페이지별 WebP 파일로 저장해 `details`에 순서대로 넣고 `catalogTitle`을 지정합니다. 예를 들어 XC 펌프는 `xc-pump-catalog-1.webp`와 `xc-pump-catalog-2.webp`를 사용합니다. 빌드할 때 작은 미리보기가 생성되며, 방문자가 자료를 열면 확대용 이미지를 불러옵니다.
+
+`catalogPdf`에는 경로 없이 파일명만 입력합니다. 영문, 숫자, 한글, 공백, 하이픈, 밑줄과 마침표를 사용할 수 있습니다. 빌드하면 원본이 `dist/catalogs/<slug>.pdf`로 복사되고 버튼에 용량이 표시됩니다. 미리보기 없이 PDF만 제공하려면 `details`에 `[]`를 입력합니다. PDF를 교체할 때 미리보기 이미지도 함께 갱신해 주세요.
 
 ## 회사 정보와 문의
 

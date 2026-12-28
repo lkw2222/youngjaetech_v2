@@ -29,6 +29,11 @@ test('제품 JSON 추가·숨김 및 잘못된 입력', async () => {
   demo.featuredImage = '../test.png';
   assert.throws(() => validateCatalog(source), /이미지/);
   delete demo.featuredImage;
+  for (const file of ['../other.pdf', 'missing-catalog.pdf', thumb]) {
+    demo.catalogPdf = file;
+    assert.throws(() => validateCatalog(source), /PDF/);
+  }
+  delete demo.catalogPdf;
   demo.slug = source.products[0].slug;
   assert.throws(() => validateCatalog(source), /중복/);
 });
@@ -149,7 +154,7 @@ test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
     await click('.zoom');
     assert.equal(await el('.viewer.zoomed').count(), 1);
     await page.keyboard.press('Escape');
-    await click('.detail .btn');
+    await click('.detail a[href*="contact/?product="]');
     assert.equal(await el('select').inputValue(), item.slug);
     assert.equal(await el('optgroup option').count(), products.length);
     assert.equal(await el('option:checked').evaluate((option) => option.parentElement.label), categories[item.category]);
@@ -197,6 +202,22 @@ test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
     assert.ok(payload.get('product').includes(item.title));
     assert.ok(payload.get('subject').includes(item.title));
   });
+  await t.test('PC와 모바일 카탈로그 원본 PDF 다운로드', async (t) => {
+    const item = products.find((p) => p.catalogPdf);
+    if (!item) return t.skip('등록된 PDF가 없습니다.');
+    const original = await readFile('제품_에너팩/' + item.catalogPdf);
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(base + '/products/' + item.slug + '/');
+      const link = el('.detail a[download]');
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        width === 390 ? link.tap() : link.click(),
+      ]);
+      assert.equal(download.suggestedFilename(), '에너팩 ' + (await el('.detail h1').innerText()) + '.pdf');
+      assert.ok(original.equals(await readFile(await download.path())));
+    }
+  });
   await t.test('정적 페이지, 링크 및 모바일 오버플로', async () => {
     const routes = [
       '/',
@@ -216,7 +237,17 @@ test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
         const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
         assert.equal(scrollWidth, width, route + ' at ' + width + 'px has width ' + scrollWidth);
       }
-      const links = await el('a').evaluateAll((links) => links.map((a) => a.href));
+      const item = products.find((p) => route === '/products/' + p.slug + '/');
+      const downloads = el('a[download]');
+      assert.equal(await downloads.count(), item?.catalogPdf ? 1 : 0, route);
+      if (item?.catalogPdf) {
+        const path = '/catalogs/' + item.slug + '.pdf';
+        assert.equal(await downloads.evaluate((a) => a.href), base + path);
+        const original = await readFile('제품_에너팩/' + item.catalogPdf);
+        assert.equal(original.toString('ascii', 0, 5), '%PDF-');
+        assert.ok(original.equals(await readFile('dist' + path)), item.slug);
+      }
+      const links = await el('a:not([download])').evaluateAll((links) => links.map((a) => a.href));
       for (const link of links)
         if (link.startsWith(origin)) assert.ok(routes.some((path) => base + path === link.split(/[?#]/)[0]), link);
     }
