@@ -74,8 +74,10 @@ test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
     await click('.next');
     assert.equal(await el('.active h2 strong').innerText(), site.home.slides[1].accent);
     await click('.prev');
-    await click('.menu');
-    await click('nav a[href$="/products/"]');
+    await el('.menu').tap();
+    await el('.category-toggle').tap();
+    await el('[data-category-link="all"]').tap();
+    await page.waitForURL(base + '/products/');
     assert.equal(await el('.card:visible').count(), products.length);
     const first = products[0];
     for (const category of Object.keys(categories)) {
@@ -90,6 +92,58 @@ test('영재기술 홈페이지', { timeout: 120000 }, async (t) => {
     assert.ok((await el('.card:visible').count()) >= 1);
     await page.fill('.search input', '없는제품');
     await click('.empty button');
+    assert.equal(await el('.card:visible').count(), products.length);
+  });
+
+  await t.test('제품소개 카테고리 메뉴와 목록 필터 연동', async () => {
+    const dropdown = el('#product-categories');
+    const toggle = el('.category-toggle');
+    const productLink = el('.product-nav > a');
+    const categoryLink = (id) => el('[data-category-link="' + id + '"]');
+    const checkCategory = async (id) => {
+      const items = products.filter((p) => p.category === id);
+      await page.waitForURL(base + '/products/?category=' + id);
+      assert.equal(await el('[data-filter="' + id + '"]').getAttribute('aria-pressed'), 'true');
+      assert.equal(await categoryLink(id).getAttribute('aria-current'), 'true');
+      assert.equal(await el('.card:visible').count(), items.length);
+      assert.equal(await el('.card:visible[data-category="' + id + '"]').count(), items.length);
+    };
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(base + '/products/' + products[0].slug + '/');
+    await el('.menu').tap();
+    await toggle.tap();
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    const last = Object.keys(categories).at(-1);
+    await categoryLink(last).tap();
+    await checkCategory(last);
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(base + '/');
+    assert.ok(await dropdown.isHidden());
+    await productLink.hover();
+    assert.ok(await dropdown.isVisible());
+    await el('.brand').first().hover();
+    await dropdown.waitFor({ state: 'hidden' });
+    await productLink.focus();
+    await page.keyboard.press('ArrowDown');
+    assert.ok(await categoryLink('all').evaluate((link) => document.activeElement === link));
+    await page.keyboard.press('Escape');
+    assert.ok(await dropdown.isHidden());
+    assert.ok(await toggle.evaluate((button) => document.activeElement === button));
+
+    for (const id of Object.keys(categories)) {
+      await productLink.hover();
+      assert.equal(
+        await categoryLink(id).locator('span').innerText(),
+        products.filter((p) => p.category === id).length + '개',
+      );
+      await categoryLink(id).click();
+      await checkCategory(id);
+    }
+    await click('[data-filter="all"]');
+    assert.equal(await categoryLink('all').getAttribute('aria-current'), 'true');
+    await productLink.click();
+    await page.waitForURL(base + '/products/');
     assert.equal(await el('.card:visible').count(), products.length);
   });
 

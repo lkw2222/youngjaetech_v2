@@ -1,10 +1,11 @@
-import { site } from './products.mjs';
+import { categories, products, site } from './products.mjs';
 const company = site.company;
 const icons = {
   arrow: 'M4 12h16m-7-7 7 7-7 7',
   upRight: 'M5 19 19 5M6 5h13v13',
   left: 'M20 12H4m7-7-7 7 7 7',
   down: 'M12 2v20m-7-7 7 7 7-7',
+  chevron: 'M5 9l7 7 7-7',
   download: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
   up: 'M12 21V3m-7 7 7-7 7 7',
   close: 'M5 5l14 14M5 19 19 5',
@@ -25,12 +26,29 @@ export const phone = telephone(company.phone);
 export const mail = `<a href="mailto:${email}">${email}</a>`;
 const brand = `<a class="brand" aria-label="${company.name} 홈" href="/"><img src="/mark.svg" width="54" height="36" alt=""><span>${company.name}</span></a>`;
 const nav = { company: '회사소개', products: '제품소개', service: '기술지원', location: '오시는 길' };
+const categoryLinks = Object.entries({ all: '전체 제품보기', ...categories })
+  .map(([id, title]) => {
+    const href = id === 'all' ? '/products/' : '/products/?category=' + id;
+    const count = id === 'all' ? products.length : products.filter((p) => p.category === id).length;
+    return `<li><a href="${href}" data-category-link="${id}">${title}<span>${count}개</span></a></li>`;
+  })
+  .join('');
+
 function header(page) {
   return `<a href="#main" class="skip">본문 바로가기</a>
 <header><div class="wide bar">${brand}
 <nav id="nav" aria-label="주 메뉴">
 ${Object.entries(nav)
-  .map(([slug, text]) => `<a href="/${slug}/" ${page === slug ? 'aria-current="page"' : ''}>${text}</a>`)
+  .map(([slug, text]) => {
+    const link = `<a href="/${slug}/" ${page === slug ? 'aria-current="page"' : ''}>${text}</a>`;
+    if (slug !== 'products') return link;
+    return `<div class="product-nav">${link}
+      <button class="category-toggle" aria-label="${text} 카테고리" aria-expanded="false" aria-controls="product-categories">
+        <span>${text}</span>${icon('chevron')}
+      </button>
+      <ul id="product-categories" hidden>${categoryLinks}</ul>
+    </div>`;
+  })
   .join('')}
 </nav>
 <a class="consult" href="/contact/">상담 및 견적문의 ${icon('upRight')}</a>

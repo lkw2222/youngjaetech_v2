@@ -42,7 +42,7 @@ GitHub Pages의 배포 소스는 저장소 Settings → Pages → GitHub Actions
 | 항목 | 관리 방법 |
 | --- | --- |
 | slug | 주소에 쓰는 고유 코드. 영문 소문자와 숫자, 단어 사이 하이픈을 씁니다. 기존 코드 변경 시 상세 주소가 바뀝니다. |
-| category | 파일 위쪽 categories에 등록한 분류 코드. 현재 cylinder, pump, component, press, puller, tool, bolting이 있습니다. 분류를 추가하면 제품 필터와 견적문의 목록에 함께 반영됩니다. |
+| category | 파일 위쪽 categories에 등록한 분류 코드. 현재 cylinder, pump, component, press, puller, tool, bolting이 있습니다. 분류를 추가하면 상단 제품소개 메뉴와 제품 필터, 견적문의 목록에 함께 반영됩니다. 메뉴의 제품 수는 공개된 제품만 집계합니다. |
 | title, model, description | 한글 제품명, 시리즈·모델, 상세 설명입니다. |
 | thumb, details | 제품_에너팩 폴더 안의 대표 이미지 한 장과 순서대로 표시할 상세 이미지 목록입니다. PNG, JPG, JPEG, WebP를 지원합니다. 파일명에 경로를 넣지 마세요. 상세 이미지가 없으면 []를 씁니다. |
 | fillThumb | true면 목록과 상세에서 사진 주변의 여백을 없앱니다. 배경이 있는 제품 사진에 사용합니다. |

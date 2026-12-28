@@ -1,17 +1,60 @@
 const one = (selector, root = document) => root.querySelector(selector);
 const all = (selector) => Array.from(document.querySelectorAll(selector));
 const menu = one('.menu');
+const productNav = one('.product-nav');
+const categoryToggle = one('.category-toggle');
+const categoryList = one('#product-categories');
+const compactNav = matchMedia('(max-width: 960px)');
+let closeCategories;
+function categoryState(open) {
+  clearTimeout(closeCategories);
+  categoryToggle.setAttribute('aria-expanded', String(open));
+  categoryList.hidden = !open;
+}
+productNav.addEventListener('pointerenter', (e) => {
+  if (e.pointerType === 'mouse' && !compactNav.matches) categoryState(true);
+});
+productNav.addEventListener('pointerleave', (e) => {
+  if (e.pointerType !== 'mouse' || compactNav.matches) return;
+  // Allow diagonal movement from the narrow trigger to the wider list.
+  closeCategories = setTimeout(() => {
+    if (!productNav.querySelector(':focus-visible')) categoryState(false);
+  }, 180);
+});
+categoryToggle.addEventListener('click', () => categoryState(categoryList.hidden));
+productNav.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown' && !categoryList.contains(e.target)) {
+    e.preventDefault();
+    categoryState(true);
+    one('a', categoryList).focus();
+  }
+});
+productNav.addEventListener('focusout', (e) => {
+  if (e.relatedTarget && !productNav.contains(e.relatedTarget)) categoryState(false);
+});
 function menuState(open) {
+  if (!open) categoryState(false);
   menu.setAttribute('aria-expanded', String(open));
   menu.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
   one('header').classList.toggle('open', open);
 }
-menu.addEventListener('click', () => menuState(menu.getAttribute('aria-expanded') !== 'true'));
+menu.addEventListener('click', (e) => {
+  const open = menu.getAttribute('aria-expanded') !== 'true';
+  menuState(open);
+  if (open && e.detail === 0) one('nav a').focus();
+});
+compactNav.addEventListener('change', () => menuState(false));
+window.addEventListener('pagehide', () => menuState(false));
 document.addEventListener('click', (e) => {
   if (!e.target.closest('header')) menuState(false);
+  else if (!productNav.contains(e.target)) categoryState(false);
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+  if (e.key !== 'Escape') return;
+  if (!categoryList.hidden) {
+    if (productNav.contains(document.activeElement)) categoryToggle.focus();
+    categoryState(false);
+  } else if (menu.getAttribute('aria-expanded') === 'true') {
     menuState(false);
     menu.focus();
   }
@@ -74,6 +117,7 @@ if ('IntersectionObserver' in window) {
 
 if (one('.filters')) {
   const buttons = all('[data-filter]'),
+    categoryLinks = all('[data-category-link]'),
     cards = all('.card'),
     search = one('.search input');
   const clean = (s) => s.toLowerCase().replace(/[\s·-]/g, '');
@@ -82,6 +126,10 @@ if (one('.filters')) {
   search.value = params.get('q') || '';
   function filter() {
     buttons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.filter === active)));
+    for (const link of categoryLinks) {
+      if (link.dataset.categoryLink === active) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
     const query = clean(search.value);
     let count = 0;
     for (const card of cards) {
