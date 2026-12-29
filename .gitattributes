@@ -1,1 +1,2 @@
 *.pdf binary
+/ops/*.sh text eol=lf

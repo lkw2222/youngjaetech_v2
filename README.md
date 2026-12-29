@@ -13,7 +13,7 @@ GitHub Pages의 배포 소스는 저장소 Settings → Pages → GitHub Actions
 
 ## Nginx 서버에서 Git으로 배포하기
 
-`main`에 푸시하면 GitHub Actions의 `publish-nginx` 작업이 GitHub Pages와 동일한 빌드 결과를 `deploy` 브랜치의 `public/`에 게시합니다. 이 작업의 성공을 확인한 다음 서버에서 아래 명령을 실행하세요. 공개 저장소이므로 서버에 GitHub 토큰이나 Node.js가 필요하지 않습니다. 제품과 회사 정보는 계속 `main`에서 수정합니다.
+`main`에 푸시하면 GitHub Actions의 `publish-nginx` 작업이 GitHub Pages와 동일한 빌드 결과를 `deploy` 브랜치의 `public/`에 게시합니다. 아래 타이머를 한 번 설치하면 서버가 새 배포본을 자동으로 적용합니다. 공개 저장소이므로 서버에 GitHub 토큰, SSH 키, Node.js가 필요하지 않습니다. 제품과 회사 정보는 계속 `main`에서 수정합니다.
 
 ### 최초 연결
 
@@ -43,9 +43,40 @@ Nginx 설정의 `root /var/www/youngjaetech;`를 유지합니다. `server_name y
 curl -fsS -H 'Host: youngjaetech.kr' http://127.0.0.1/ | grep '<title>'
 ```
 
-### 업데이트
+### 자동 업데이트 설정
 
-최초 복제한 계정으로 다음 명령을 실행합니다. 빌드 결과가 바뀌면 파일이 갱신됩니다. Nginx 설정을 바꾸지 않았다면 재시작이나 reload가 필요 없습니다.
+이미 위 경로로 운영 중이라면 복제나 링크 생성을 반복할 필요가 없습니다. systemd 서버에서 root로 [설치 스크립트](ops/youngjaetech-update.sh)를 받아 내용을 확인한 뒤 실행합니다. 서버에서 GitHub로 HTTPS 접속이 가능해야 합니다.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lkw2222/youngjaetech_v2/main/ops/youngjaetech-update.sh -o /root/youngjaetech-update.sh
+less /root/youngjaetech-update.sh
+bash /root/youngjaetech-update.sh install
+```
+
+설치 시 최초 업데이트에 성공하면 `youngjaetech-update.timer`가 활성화되고 재부팅 후에도 실행됩니다. 각 확인이 끝난 뒤 약 30초 후에 다시 확인합니다. 푸시부터 실제 반영까지는 GitHub Actions 빌드와 게시 시간, 서버의 확인 대기 시간과 다운로드 시간이 걸립니다. 빌드 결과가 동일하면 새 배포 커밋이 생기지 않습니다.
+
+서비스는 배포 저장소 소유자 권한으로 동작합니다. Nginx와 Certbot 설정은 바꾸지 않습니다. 파일은 기존 경로에서 순차적으로 갱신되므로 큰 배포 도중에는 잠시 이전 파일과 새 파일이 함께 보일 수 있습니다.
+
+```bash
+# 다음 확인 시간과 최근 실행 기록
+systemctl list-timers --all youngjaetech-update.timer
+journalctl -u youngjaetech-update.service -n 20 --no-pager
+
+# 예약 시간 전에 한 번 확인
+systemctl start youngjaetech-update.service
+
+# 자동 확인 중지 (현재 사이트 유지)
+systemctl disable --now youngjaetech-update.timer
+
+# 자동 확인 재개
+systemctl enable --now youngjaetech-update.timer
+```
+
+업데이트가 안 되면 [GitHub Actions](https://github.com/lkw2222/youngjaetech_v2/actions)의 `publish-nginx` 결과와 위 로그를 확인하세요. 경로, 원격 저장소, 브랜치가 다르거나 서버에 직접 편집한 파일이 있는 경우에는 자동으로 덮어쓰지 않습니다. 최초 설치가 실패했다면 원인을 해결하고 설치 명령을 다시 실행합니다.
+
+### 타이머를 사용하지 않을 때 수동 업데이트
+
+최초 복제한 계정으로 다음 명령을 실행합니다. Nginx 설정을 바꾸지 않았다면 재시작이나 reload가 필요 없습니다.
 
 ```bash
 git -C /var/www/youngjaetech-deploy pull --ff-only
