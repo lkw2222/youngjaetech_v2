@@ -41,3 +41,46 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  publish-nginx:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/pages
+      - name: Prepare the same static files for Nginx
+        run: |
+          mkdir public
+          tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C public
+          test -s public/index.html
+          test -s public/products/index.html
+          test -s public/app.js
+          test -s public/style.css
+      - name: Publish static files to the deploy branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -b deploy
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config credential.helper '!gh auth git-credential'
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+
+          # Compare the fresh build to the last release without checking out old files.
+          previous=$(git ls-remote --heads origin refs/heads/deploy)
+          if [ -n "$previous" ]; then
+            git fetch --depth=1 origin refs/heads/deploy
+            git reset --mixed --quiet FETCH_HEAD
+          fi
+          git add -A -- public
+          if git diff --cached --quiet; then
+            echo 'No site changes to publish.'
+            exit 0
+          fi
+          git commit --quiet -m "Publish site from $GITHUB_SHA"
+          git push origin HEAD:refs/heads/deploy

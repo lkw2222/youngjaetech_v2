@@ -11,6 +11,48 @@
 
 GitHub Pages의 배포 소스는 저장소 Settings → Pages → GitHub Actions입니다. ZIP을 따로 업로드할 필요가 없습니다.
 
+## Nginx 서버에서 Git으로 배포하기
+
+`main`에 푸시하면 GitHub Actions의 `publish-nginx` 작업이 GitHub Pages와 동일한 빌드 결과를 `deploy` 브랜치의 `public/`에 게시합니다. 이 작업의 성공을 확인한 다음 서버에서 아래 명령을 실행하세요. 공개 저장소이므로 서버에 GitHub 토큰이나 Node.js가 필요하지 않습니다. 제품과 회사 정보는 계속 `main`에서 수정합니다.
+
+### 최초 연결
+
+서버에서 아래 명령을 실행합니다. Git 저장소는 Nginx 문서 루트 밖에 두고 `public` 폴더만 연결합니다.
+
+```bash
+git clone --single-branch --branch deploy https://github.com/lkw2222/youngjaetech_v2.git /var/www/youngjaetech-deploy
+ls -l /var/www/youngjaetech-deploy/public/index.html
+```
+
+위 명령이 성공했는지 확인합니다. 기존 `/var/www/youngjaetech`가 있다면 이 사이트 전용 디렉터리인지 먼저 확인하고 최초 한 번만 백업합니다. 이미 심볼릭 링크로 연결되어 있다면 아래 초기 설정을 건너뜁니다.
+
+```bash
+mv -T /var/www/youngjaetech "/var/www/youngjaetech-backup-$(date +%Y%m%d-%H%M%S)"
+```
+
+기존 디렉터리가 없거나 백업을 마쳤으면 연결합니다. 아래 명령은 기존 디렉터리를 덮어쓰지 않습니다.
+
+```bash
+ln -sT /var/www/youngjaetech-deploy/public /var/www/youngjaetech
+ls -l /var/www/youngjaetech/index.html
+```
+
+Nginx 설정의 `root /var/www/youngjaetech;`를 유지합니다. `server_name youngjaetech.kr www.youngjaetech.kr;`를 사용하는 HTTP 설정이 적용돼 있다면 다음과 같이 접속을 확인할 수 있습니다.
+
+```bash
+curl -fsS -H 'Host: youngjaetech.kr' http://127.0.0.1/ | grep '<title>'
+```
+
+### 업데이트
+
+최초 복제한 계정으로 다음 명령을 실행합니다. 빌드 결과가 바뀌면 파일이 갱신됩니다. Nginx 설정을 바꾸지 않았다면 재시작이나 reload가 필요 없습니다.
+
+```bash
+git -C /var/www/youngjaetech-deploy pull --ff-only
+```
+
+서버의 배포 파일을 직접 편집하지 마세요. 업데이트가 거부되면 `git -C /var/www/youngjaetech-deploy status`로 변경 내역을 확인합니다. 잘못 배포했다면 `main`에서 해당 변경을 되돌린 뒤 새 빌드가 성공하면 다시 업데이트합니다.
+
 ## 일반 웹서버에 수동 배포할 경우
 
 1. [제품 정보](content/products.json) 또는 [회사 정보](content/site.json)를 UTF-8로 수정하고 저장합니다. 새 제품 사진은 [제품_에너팩](제품_에너팩/)에 추가합니다.
