@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+ <defs><pattern id="streets" width="90" height="92" patternTransform="rotate(-32)" patternUnits="userSpaceOnUse"><path stroke="white" stroke-width="10" fill="none" d="M0 92V0H90M45 0V92"/></pattern></defs>
+ <rect width="640" height="480" fill="#efefed"/><rect width="640" height="480" fill="url(#streets)"/>
+ <path d="M0 0H130L75 138 0 111Z" fill="#d8e7db"/>
+ <path d="M-20 214 221 139 660 20M221 139 460 480M221 139 0 413M465 0 520 490" fill="none" stroke="white" stroke-width="32"/>
+ <path d="M-20 214 221 139 660 20M221 139 460 480M221 139 0 413M465 0 520 490" fill="none" stroke="#ffe59b" stroke-width="19"/>
+ <g font-family="Pretendard, Malgun Gothic, sans-serif" font-size="17" font-weight="600" fill="#555b61" text-anchor="middle">
+ <text x="78" y="89">상대초등학교</text><text x="411" y="43">대해초등학교</text><text x="147" y="322">포항대도동</text><text x="147" y="344">우체국</text>
+ <text x="562" y="212">해도중앙병원</text><text x="553" y="352">대해불빛시장</text><text x="353" y="435">대해성당</text>
+ <text transform="translate(133 170) rotate(-17)" font-size="14">중흥로</text><text transform="translate(351 333) rotate(55)" font-size="14">대해로</text>
+ <path d="M330 242c-10-13-25-29-25-44a25 25 0 0 1 50 0c0 15-15 31-25 44" fill="#18191b"/><circle cx="330" cy="198" r="10" fill="#ffc800"/>
+ <rect x="258" y="121" width="144" height="44" rx="8" fill="#18191b"/><text x="330" y="151" font-size="21" fill="white">㈜영재기술</text>
+ </g>
+</svg>
